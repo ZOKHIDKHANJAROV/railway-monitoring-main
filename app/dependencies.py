@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.database.db import get_db
 from app.repositories.detection_repository import DetectionRepository
-from app.services.video_service import VideoService
+from app.services.wagon_manager import WagonManager
 from app.services.yolo_service import YoloService
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -21,9 +21,9 @@ def get_repository(db: DbDep) -> DetectionRepository:
     return DetectionRepository(db)
 
 
-def get_video_service(request: Request) -> VideoService:
-    """Provide the singleton VideoService from application state."""
-    return request.app.state.video_service
+def get_wagon_manager(request: Request) -> WagonManager:
+    """Provide the singleton WagonManager from application state."""
+    return request.app.state.wagon_manager
 
 
 def get_yolo_service(request: Request) -> YoloService:
@@ -32,5 +32,5 @@ def get_yolo_service(request: Request) -> YoloService:
 
 
 RepositoryDep = Annotated[DetectionRepository, Depends(get_repository)]
-VideoServiceDep = Annotated[VideoService, Depends(get_video_service)]
+WagonManagerDep = Annotated[WagonManager, Depends(get_wagon_manager)]
 YoloServiceDep = Annotated[YoloService, Depends(get_yolo_service)]

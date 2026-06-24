@@ -31,10 +31,11 @@ class EventRead(BaseModel):
 
     id: int
     camera_id: str
+    wagon_id: str
     class_id: int
     class_name: str
     confidence: float
-    image_path: str
+    image_path: str | None
     created_at: datetime
 
 
@@ -45,11 +46,20 @@ class ClassStatistic(BaseModel):
     count: int
 
 
+class WagonStatistic(BaseModel):
+    """Aggregated statistics for a single wagon."""
+
+    wagon_id: str
+    total: int
+    by_class: list[ClassStatistic]
+
+
 class StatisticsResponse(BaseModel):
     """Aggregated statistics response."""
 
     total: int
     by_class: list[ClassStatistic]
+    by_wagon: list[WagonStatistic]
 
 
 class HealthResponse(BaseModel):
@@ -57,5 +67,5 @@ class HealthResponse(BaseModel):
 
     status: str
     database: str
-    video_running: bool
+    wagons_running: dict[str, bool]
     model_loaded: bool

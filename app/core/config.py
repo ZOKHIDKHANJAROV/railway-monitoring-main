@@ -1,20 +1,11 @@
 """Application configuration via pydantic-settings."""
 from __future__ import annotations
 
-from enum import StrEnum
 from functools import lru_cache
 from typing import Annotated
 
 from pydantic import Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-
-class VideoSourceMode(StrEnum):
-    """Supported video source modes."""
-
-    WEBCAM = "webcam"
-    RTSP = "rtsp"
-    FOLDER = "folder"
 
 
 class Settings(BaseSettings):
@@ -41,17 +32,15 @@ class Settings(BaseSettings):
     device: str = "cpu"
 
     # Video
-    video_source_mode: VideoSourceMode = VideoSourceMode.FOLDER
-    webcam_index: int = 0
-    rtsp_url: str = ""
     video_folder: str = "videos"
-    camera_id: str = "cam-001"
     frame_width: int = 1280
     frame_height: int = 720
+    wagons: Annotated[str, Field(default="wagon1,wagon2,wagon3,wagon4,wagon5")]
 
     # Events
     events_dir: str = "events"
     alarm_classes: Annotated[str, Field(default="Human,Barrier")]
+    dedup_seconds: float = 2.0
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -67,6 +56,12 @@ class Settings(BaseSettings):
     def alarm_class_set(self) -> set[str]:
         """Alarm class names as a set."""
         return {c.strip() for c in self.alarm_classes.split(",") if c.strip()}
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def wagon_list(self) -> list[str]:
+        """Ordered list of wagon IDs."""
+        return [w.strip() for w in self.wagons.split(",") if w.strip()]
 
 
 @lru_cache

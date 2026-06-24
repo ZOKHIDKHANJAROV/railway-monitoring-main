@@ -2,17 +2,17 @@
 from __future__ import annotations
 
 import logging
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import detections, events, monitoring
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.services.video_service import VideoService
+from app.services.wagon_manager import WagonManager
 from app.services.yolo_service import YoloService
-from fastapi.middleware.cors import CORSMiddleware
 
 logger = logging.getLogger(__name__)
 
@@ -28,25 +28,28 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         confidence=settings.confidence_threshold,
         device=settings.device,
     )
-    video = VideoService(settings=settings, yolo=yolo)
-    video.start()
+    manager = WagonManager(settings=settings, yolo=yolo)
+    manager.start()
 
     app.state.yolo_service = yolo
-    app.state.video_service = video
-    logger.info("Application started")
+    app.state.wagon_manager = manager
+    logger.info(
+        "Application started with wagons: %s", ", ".join(settings.wagon_list)
+    )
     try:
         yield
     finally:
-        video.stop()
+        manager.stop()
         logger.info("Application stopped")
 
 
 def create_app() -> FastAPI:
+    """Application factory."""
     settings = get_settings()
     app = FastAPI(title=settings.app_name, lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],          # на проде — список конкретных адресов
+        allow_origins=["*"],
         allow_methods=["*"],
         allow_headers=["*"],
     )

@@ -16,7 +16,11 @@ services:
       - "5432:5432"
 
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Limit build memory to avoid OOM during apt/pip
+      shm_size: '256mb'
     env_file: .env
     environment:
       POSTGRES_HOST: db
@@ -29,6 +33,7 @@ services:
       - ./weights:/app/weights
     ports:
       - "8000:8000"
-
+    # Give the container enough shared memory for OpenCV
+    shm_size: '256mb'
 volumes:
   pgdata:
