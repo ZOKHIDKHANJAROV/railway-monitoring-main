@@ -1,9 +1,5 @@
-__pycache__/
-*.pyc
-.env
 events/*
 !events/.gitkeep
 videos/*
 !videos/.gitkeep
-weights/*.pt
 .venv/
